@@ -112,7 +112,7 @@ body.print #ov .gl{max-height:none}
 .cab.scr .st{cursor:pointer}
 .cab.scr .tg[data-dev]{cursor:pointer;background:#fff}
 .st.hl .n{background:#185FA5;color:#fff}
-.zw{overflow:auto;max-width:100%;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
+.zw{overflow:auto;max-width:100%;touch-action:pan-x pan-y;cursor:grab;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
 .zbar .zr{font-size:12px;font-weight:600;padding:4px 10px}
 .zbar{display:flex;gap:4px;justify-content:flex-end;align-items:center;margin:4px 0 2px}
 .zbar button{min-width:34px;padding:3px 8px;border:1px solid var(--bd);background:#fff;border-radius:6px;font-size:15px;font-weight:600;color:var(--acc)}
@@ -692,7 +692,7 @@ function zoomify(root){
     host.addEventListener("dblclick",e=>{ if(z>1.01){ z=1; apply(); host.scrollLeft=0; } else zoomAt(2.2,e.clientX,e.clientY); });
     /* komputer: Ctrl + kółko = przybliżanie, przeciąganie myszą = przesuwanie */
     host.addEventListener("wheel",e=>{ if(e.ctrlKey){ e.preventDefault(); zoomAt(z*(e.deltaY<0?1.15:1/1.15), e.clientX, e.clientY); } },{passive:false});
-    host.addEventListener("mousedown",e=>{ if(e.button!==0||z<=1.01||e.target.closest("input,textarea,button,a,label")) return; ZDRAG={host,x:e.clientX,y:e.clientY,moved:false}; host.style.cursor="grabbing"; e.preventDefault(); });
+    host.addEventListener("mousedown",e=>{ if(e.button!==0||e.target.closest("input,textarea,button,a,label,select")) return; ZDRAG={host,x:e.clientX,y:e.clientY,moved:false}; host.style.cursor="grabbing"; e.preventDefault(); });
     apply();
   });
 }
