@@ -329,7 +329,7 @@ function buildData(cab){
   SYMBOLE = [
    ["FC01…FC09","fancoil (klimakonwektor) – wentylator 3 biegi + zawór"],["P01","pompa CO"],["Z1…Z4","napędy zaworów LATO/ZIMA (w każdej grupie)"],
    ["FCK3","komora mieszająca (pustostan, przy FC03)"],["OW1, OW2","oświetlenie zewnętrzne"],["SW1","przycisk oświetlenia"],["SHP1","krańcówka – hala pustostan"],
-   ["X1…X6","listwy zaciskowe w szafie; X3:5 = listwa X3, zacisk 5"],["D / Ś / G","piętro złączki: dół / środek / góra"],["PTFIX","blok zacisków N (2 × 16, pionowo)"],
+   ["X1…X6","listwy zaciskowe w szafie; X3:5 = listwa X3, zacisk 5"],["D / Ś / G","piętro złączki: dół / środek / góra"],["PTFIX 1, PTFIX 2","bloki zacisków N za listwą X2 – każdy 16 wejść w 2 pionowych rzędach po 8"],
    ["L","faza 230 V"],["N","przewód neutralny"],["PE","przewód ochronny (żółto-zielony)"],["+24 V / 0 V","zasilanie 24 V DC (plus / minus)"],
    ["COM","wspólny zacisk styków"],["KF01…KF03 : CH","moduł przekaźników w szafie : kanał (informacyjnie)"],["F1…F7 / FDC1…FDC5","bezpieczniki 230 V / 24 V w szafie"],
    ["EXT01 : DI","moduł wejść cyfrowych : wejście (informacyjnie)"],["W","numer przewodu z opisówki – wpisuje ekipa"],["Wentylator 5×1,5","żyły numerowane: 1–3 = biegi 1–3, 4 = N, żółto-zielona = PE. Przy przewodzie 7×1,5: 5 = L zaworu, 6 = N zaworu."],["Żyła 1…n","numer żyły w przewodzie sterowniczym 0,5 mm²"],["Modbus A / B","przewody komunikacyjne – A do A, B do B na każdym urządzeniu; ekran przelotowo"]];
@@ -494,7 +494,7 @@ function buildData(cab){
    ["FC01…FC12","fancoil (aparat grzewczy) – wentylator 3 biegi + zawór; FC12 = rezerwa"],["FCK4, FCK10","komory mieszające przy FC04 i FC10"],
    ["P01","pompa CO (przez rozdzielnicę węzła)"],["Z1…Z4","napędy zaworów LATO/ZIMA (w każdej grupie)"],["BV01","czujnik VOC w kanale"],
    ["OW1","oświetlenie zewnętrzne"],["SW1","przycisk oświetlenia"],["SHW1 / SHN1","krańcówki: drzwi hali wysokiej / hala niska"],
-   ["X1…X6","listwy zaciskowe w szafie; X3:5 = listwa X3, zacisk 5"],["D / Ś / G","piętro złączki: dół / środek / góra"],["PTFIX","blok zacisków N (2 × 16, pionowo)"],
+   ["X1…X6","listwy zaciskowe w szafie; X3:5 = listwa X3, zacisk 5"],["D / Ś / G","piętro złączki: dół / środek / góra"],["PTFIX 1, PTFIX 2","bloki zacisków N za listwą X2 – każdy 16 wejść w 2 pionowych rzędach po 8"],
    ["L","faza 230 V"],["N","przewód neutralny"],["PE","przewód ochronny (żółto-zielony)"],["+24 V / 0 V","zasilanie 24 V DC (plus / minus)"],
    ["COM","wspólny zacisk styków"],["KF01…KF03 : CH","moduł przekaźników w szafie : kanał (informacyjnie)"],["F1…F6 / FDC1…FDC5","bezpieczniki 230 V / 24 V w szafie"],
    ["EXT01 : DI","moduł wejść cyfrowych : wejście (informacyjnie)"],["W","numer przewodu z opisówki – wpisuje ekipa"],
@@ -674,9 +674,10 @@ function zoomify(root){
       /* listwy: zawsze na całą szerokość ekranu (telefon i komputer) */
       inner.style.zoom=1; z0s=Math.min(3,Math.max(0.2,(host.clientWidth-2)/inner.scrollWidth));
     } else if(isCab && window.innerWidth<700 && host.clientWidth){
-      const hr=inner.getBoundingClientRect(), st=inner.querySelectorAll(":scope > .strip");
+      const hr=inner.getBoundingClientRect(), st=null;
       let target=inner.scrollWidth;
-      if(st.length>4){ const r4=st[3].getBoundingClientRect(); target=r4.left-hr.left+r4.width*0.3; }
+      const x4=inner.querySelector(':scope > .strip[data-s="X4"]');
+      if(x4){ const r4=x4.getBoundingClientRect(); target=r4.left-hr.left+r4.width*0.3; }
       z0s=Math.min(1,Math.max(0.2,host.clientWidth/target));
     }
     const zMin=isCab?Math.min(0.15,z0s):1;
@@ -782,11 +783,12 @@ function groupsOf(stripId, idsIn){
   });
   return groups;
 }
+const PTFIX_HTML=()=>[1,2].map(b=>'<div class="strip" data-s="PTFIX'+b+'"><div class="sh">PTFIX '+b+' <small>N · 16 wejść</small></div><div style="display:flex;gap:3px">'+[0,1].map(col=>'<div>'+Array.from({length:8},(_,i)=>'<div class="cell c-n" style="width:26px;height:20px;margin-bottom:2px">'+(col*8+i+1)+'</div>').join("")+'</div>').join("")+'</div></div>').join("");
 function cabHTML(){
   let h='<div class="cabrow">';
   h+='<div class="strip"><div class="sh">X1 <small>zasilanie</small></div><div class="grps">'+["L","N","PE"].map(x=>'<div class="g"><div class="tc"><div class="tn">'+x+'</div><div class="cell v '+(x==="PE"?"c-pe":x==="N"?"c-n":"c-ac")+'">'+(x==="PE"?"PE":x)+'</div></div></div>').join("")+'</div><div class="meta" style="width:110px">Numery zacisków nieustalone</div></div>';
   STRIPS.forEach(s=>{
-    h+='<div class="strip"><div class="sh">'+s.name.replace(" – ",' <small>')+'</small></div><div class="grps">';
+    h+='<div class="strip" data-s="'+s.id+'"><div class="sh">'+s.name.replace(" – ",' <small>')+'</small></div><div class="grps">';
     groupsOf(s.id).forEach(g=>{
       let lab, click, cls="gl";
       if(g.cab.length===1){ const r=g.cab[0]; lab=r.d.name.replace(/ \(.*\)/,"")+" · "+r.c.type; click="go({tab:'dev',dev:'"+r.d.id+"'})"; if(r.d.st==="rez"){cls+=" rz"; lab+=" (rez.)";} }
@@ -803,8 +805,8 @@ function cabHTML(){
       h+='</div></div>';
     });
     h+='</div></div>';
+    if(s.id==="X2") h+=PTFIX_HTML();
   });
-  h+='<div class="strip"><div class="sh">PTFIX <small>N</small></div><div style="display:flex;gap:6px">'+[1,2].map(b=>'<div><div class="tn">blok '+b+'</div>'+Array.from({length:16},(_,i)=>'<div class="cell c-n" style="width:34px;height:14px;margin-bottom:1px">'+(i+1)+'</div>').join("")+'</div>').join("")+'</div><div class="meta" style="width:80px">2 × 16, pionowo</div></div>';
   return h+'</div>';
 }
 function renderCab(m){
@@ -981,7 +983,7 @@ function renderStrips(m){
   h+='<div class="grp" style="margin-top:4px">'+esc(S0.name)+'</div><div class="info">'+S0.info+'</div>'+(S0.warn?'<div class="wazne">'+esc(S0.warn)+'</div>':'');
   h+='<div class="cab scr">'+stripSheet(S0.id,null,{short:true})+'</div>';
   h+='<div id="tdet"></div>';
-  if(S0.id==="X2"||S0.id==="X3") h+='<div class="info">PTFIX – N: 2 bloki po 16 zacisków, pionowo. N z każdego przewodu 230 V do dowolnego wolnego zacisku.</div>';
+  if(S0.id==="X2"||S0.id==="X3") h+='<div class="info">PTFIX 1 i PTFIX 2 (za listwą X2) – N: każdy 16 wejść, 2 pionowe rzędy po 8. N z każdego przewodu 230 V do dowolnego wolnego zacisku.</div>';
   m.innerHTML=h;
   /* oznaczenie listwy (np. X6) na wysokości numerów złączek */
   const stk=m.querySelector(".stk"), n1=m.querySelector(".st .n");
@@ -1129,7 +1131,7 @@ function printDoc(){
   h+='<h3>Zawartość</h3><ol><li>Widok całej szafy</li><li>Arkusze robocze listew '+STRIPS.map(s=>s.id).join(", ")+'</li><li>Zawory LATO/ZIMA – hydraulika, napędy, potwierdzenia</li><li>Wykaz wszystkich przewodów (do odhaczania)</li><li>Sprawy otwarte</li></ol>';
   h+='<h3>Kolory zacisków</h3>'+legend;
   h+='<h3>Słowniczek symboli</h3><table class="pt">'+SYMBOLE.map(([k,v])=>'<tr><td style="width:40mm"><b>'+esc(k)+'</b></td><td>'+esc(v)+'</td></tr>').join("")+'</table>';
-  h+='<h3>Jak czytać arkusze listew</h3><ul><li>Złączka 3-piętrowa: D = dół, Ś = środek, G = góra.</li><li>Klamra = jeden przewód.</li><li>N nie ma na X2 i X3 – zawsze PTFIX (2 bloki × 16, pionowo), dowolny wolny zacisk.</li><li>Złączki X2:11–15 są niebieskie, ale FAZOWE (230 V) – nie traktować jako N.</li><li>Przerywana ramka = rezerwa bez przewodu lub do weryfikacji.</li></ul>';
+  h+='<h3>Jak czytać arkusze listew</h3><ul><li>Złączka 3-piętrowa: D = dół, Ś = środek, G = góra.</li><li>Klamra = jeden przewód.</li><li>N nie ma na X2 i X3 – zawsze PTFIX 1 / PTFIX 2 za X2 (każdy 16 wejść: 2 pionowe rzędy po 8), dowolny wolny zacisk.</li><li>Złączki X2:11–15 są niebieskie, ale FAZOWE (230 V) – nie traktować jako N.</li><li>Przerywana ramka = rezerwa bez przewodu lub do weryfikacji.</li></ul>';
     h+='<p class="meta">Źródło: BMS ŻELE pakiet danych v1.3 (14.12.2026) + ustalenia z inwestorem. Dokument nie jest projektem elektrycznym. Przed podłączeniem konieczna weryfikacja fizyczna.</p></section>';
   h+='<section class="pg lan">'+hdr("1. Widok całej szafy")+legend+'<div id="ov">'+cabHTML()+'</div></section>';
   STRIPS.forEach(s=>{
