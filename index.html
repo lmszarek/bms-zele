@@ -120,7 +120,7 @@ body.print #ov .gl{max-height:none}
 .zbar .zl2{font-size:11px;color:var(--tx2);margin-right:auto}
 .tzb{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700;color:var(--acc)}
 .wazne{background:#FCEBEB;color:#791F1F;border-left:4px solid #E24B4A;padding:6px 10px;font-size:14px;margin:6px 0}
-.stk{position:sticky;left:0;z-index:3;align-self:stretch;display:flex;align-items:flex-end;padding:0 6px 60px 2px;background:var(--bg);font-weight:800;font-size:20px;color:#1d1d1b;border-right:2px solid #444441;margin-right:2mm}
+.stk{position:sticky;left:0;z-index:3;align-self:stretch;display:flex;align-items:flex-start;padding:0 6px 0 2px;line-height:1;background:var(--bg);font-weight:800;font-size:20px;color:#1d1d1b;border-right:2px solid #444441;margin-right:2mm}
 .zn{font-size:10px;font-weight:700;text-align:center;background:#1d1d1b;color:#fff;border-radius:3px;margin:1px 2px 2px;padding:0 2px}
 .znb{display:inline-block;font-size:11px;font-weight:700;background:#1d1d1b;color:#fff;border-radius:4px;padding:0 5px;margin-right:2px}
 .kolb{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--bd);border-radius:4px;padding:0 5px;margin-right:2px;background:#fff}
@@ -983,6 +983,9 @@ function renderStrips(m){
   h+='<div id="tdet"></div>';
   if(S0.id==="X2"||S0.id==="X3") h+='<div class="info">PTFIX – N: 2 bloki po 16 zacisków, pionowo. N z każdego przewodu 230 V do dowolnego wolnego zacisku.</div>';
   m.innerHTML=h;
+  /* oznaczenie listwy (np. X6) na wysokości numerów złączek */
+  const stk=m.querySelector(".stk"), n1=m.querySelector(".st .n");
+  if(stk&&n1){ const sh=stk.parentNode.getBoundingClientRect(), nr=n1.getBoundingClientRect(); stk.style.paddingTop=Math.max(0,nr.top-sh.top+(nr.height-20)/2)+"px"; }
   m.querySelectorAll(".st[data-t]").forEach(el=>el.onclick=()=>showTerm(el.dataset.t));
   m.querySelectorAll(".tg[data-dev]").forEach(el=>el.onclick=()=>go({tab:'dev',dev:el.dataset.dev}));
   if(view.hl){ showTerm(view.hl); const el=document.getElementById("s_"+view.hl); if(el){ el.scrollIntoView({inline:"center",block:"nearest"}); } }
@@ -1110,7 +1113,7 @@ function cableRows(filter){
   DEVICES.forEach(d=>d.cables.forEach(c=>{
     if(filter && !filter(d,c)) return;
     const cores=c.cores.map(k=>'<b>'+esc(k.z)+'</b> '+(k.nr?'<b>ż'+k.nr+'</b> ':'')+esc(k.f)+(k.kol?' ('+esc(k.kol)+')':'')+(k.p?' → '+esc(k.p):'')).join(" · ");
-    h+='<tr><td><span class="wl">'+esc(get(kW(d,c)))+'</span></td><td><b>'+esc(d.name.replace(/ \(.*\)/,""))+'</b><br>'+esc(c.name)+(d.st==="rez"?' (rez.)':'')+'</td><td>'+esc(where(d)||'—')+'</td><td>'+esc(c.type)+'</td><td>'+cores+'</td><td>'+(c.uw?'<small>Kolory żył do weryfikacji</small>':'')+'</td><td style="text-align:center"><span class="ck"></span></td></tr>';
+    h+='<tr><td><span class="wl">'+esc(get(kW(d,c)))+'</span></td><td><b>'+esc(d.name.replace(/ \(.*\)/,""))+'</b><br>'+esc(c.name)+(d.st==="rez"?' (rez.)':'')+'</td><td>'+esc(where(d)||'—')+'</td><td>'+esc(c.type)+'</td><td>'+cores+'</td><td>'+(c.uw?'<small>7×1,5: ż5 = L, ż6 = N zaworu</small>':'')+'</td><td style="text-align:center"><span class="ck"></span></td></tr>';
   }));
   return h+'</table>';
 }
