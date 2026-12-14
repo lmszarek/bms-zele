@@ -670,7 +670,10 @@ function zoomify(root){
     const isCab=el.classList.contains("cab");
     /* widok startowy: na telefonie szafa/listwy oddalone (szafa: X1–X3 + kawałek X4) */
     let z0s=1;
-    if(isCab && window.innerWidth<700 && host.clientWidth){
+    if(isCab && host.classList.contains("scr") && host.clientWidth){
+      /* listwy: zawsze na całą szerokość ekranu (telefon i komputer) */
+      inner.style.zoom=1; z0s=Math.min(3,Math.max(0.2,(host.clientWidth-2)/inner.scrollWidth));
+    } else if(isCab && window.innerWidth<700 && host.clientWidth){
       const hr=inner.getBoundingClientRect(), st=inner.querySelectorAll(":scope > .strip");
       let target=inner.scrollWidth;
       if(st.length>4){ const r4=st[3].getBoundingClientRect(); target=r4.left-hr.left+r4.width*0.3; }
