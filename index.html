@@ -153,9 +153,9 @@ body.rzm{overflow:hidden}body.rzm #hrow,body.rzm header .warn{display:none!impor
   <div class="warn" id="hwarn" style="display:none"></div>
   <div class="tabs">
     <button data-tab="szafa">Szafa</button>
+    <button data-tab="str">Listwy</button>
     <button data-tab="dev">Urządzenia</button>
     <button data-tab="rz">Rzuty</button>
-    <button data-tab="str">Listwy</button>
     <button data-tab="braki">Braki <span class="cnt" id="cnt"></span></button>
     <button data-tab="inf">Info</button>
   </div>
@@ -665,18 +665,28 @@ function zoomify(root){
     host.classList.add("zw");
     if(!el.classList.contains("cab")){ const bw=host.clientWidth; if(bw) inner.style.width=bw+"px"; }
     const bar=document.createElement("div"); bar.className="zbar";
-    bar.innerHTML='<button class="zr">Zmniejsz do 100%</button>';
+    bar.innerHTML='<button class="zr">Widok początkowy</button>';
     host.parentNode.insertBefore(bar,host);
-    let z=ZS[key]||1; const br=bar.querySelector("button");
-    const clamp=v=>Math.min(5,Math.max(1,v));
-    const apply=()=>{ inner.style.zoom=z; ZS[key]=z; bar.style.visibility=z>1.01?"visible":"hidden"; };
+    const isCab=el.classList.contains("cab");
+    /* widok startowy: na telefonie szafa/listwy oddalone (szafa: X1–X3 + kawałek X4) */
+    let z0s=1;
+    if(isCab && window.innerWidth<700 && host.clientWidth){
+      const hr=inner.getBoundingClientRect(), st=inner.querySelectorAll(":scope > .strip");
+      let target=inner.scrollWidth;
+      if(st.length>4){ const r4=st[3].getBoundingClientRect(); target=r4.left-hr.left+r4.width*0.3; }
+      z0s=Math.min(1,Math.max(0.2,host.clientWidth/target));
+    }
+    const zMin=isCab?Math.min(0.15,z0s):1;
+    let z=ZS[key]||z0s; const br=bar.querySelector("button");
+    const clamp=v=>Math.min(5,Math.max(zMin,v));
+    const apply=()=>{ inner.style.zoom=z; ZS[key]=z; bar.style.visibility=Math.abs(z-z0s)>0.01?"visible":"hidden"; };
     /* przybliżenie z zachowaniem punktu pod palcami / kursorem (cx, cy – względem okna) */
     const zoomAt=(nz,cx,cy)=>{ nz=clamp(nz); if(nz===z) return;
       const r=host.getBoundingClientRect(), ox=cx-r.left+host.scrollLeft, oy=cy-r.top;
       const k=nz/z; z=nz; apply();
       host.scrollLeft=ox*k-(cx-r.left);
       window.scrollBy(0, oy*k-oy); };
-    br.onclick=()=>{ z=1; apply(); host.scrollLeft=0; };
+    br.onclick=()=>{ z=z0s; apply(); host.scrollLeft=0; };
     /* dwa palce: przybliżanie + przesuwanie; jeden palec – zwykłe przewijanie */
     let d0=0, z0=1, m0=null; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
     const mid=t=>({x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2});
@@ -688,8 +698,8 @@ function zoomify(root){
     /* podwójne stuknięcie: 2× w tym miejscu / powrót do 100% */
     let lastTap=0;
     host.addEventListener("touchend",e=>{ if(e.changedTouches.length!==1||e.touches.length) return; const t=Date.now(), c=e.changedTouches[0];
-      if(t-lastTap<300){ e.preventDefault(); if(z>1.01){ z=1; apply(); host.scrollLeft=0; } else zoomAt(2.2,c.clientX,c.clientY); lastTap=0; } else lastTap=t; });
-    host.addEventListener("dblclick",e=>{ if(z>1.01){ z=1; apply(); host.scrollLeft=0; } else zoomAt(2.2,e.clientX,e.clientY); });
+      if(t-lastTap<300){ e.preventDefault(); if(z>z0s*1.5){ z=z0s; apply(); host.scrollLeft=0; } else zoomAt(z0s*2.2,c.clientX,c.clientY); lastTap=0; } else lastTap=t; });
+    host.addEventListener("dblclick",e=>{ if(z>z0s*1.5){ z=z0s; apply(); host.scrollLeft=0; } else zoomAt(z0s*2.2,e.clientX,e.clientY); });
     /* komputer: Ctrl + kółko = przybliżanie, przeciąganie myszą = przesuwanie */
     host.addEventListener("wheel",e=>{ if(e.ctrlKey){ e.preventDefault(); zoomAt(z*(e.deltaY<0?1.15:1/1.15), e.clientX, e.clientY); } },{passive:false});
     host.addEventListener("mousedown",e=>{ if(e.button!==0||e.target.closest("input,textarea,button,a,label,select")) return; ZDRAG={host,x:e.clientX,y:e.clientY,moved:false}; host.style.cursor="grabbing"; e.preventDefault(); });
